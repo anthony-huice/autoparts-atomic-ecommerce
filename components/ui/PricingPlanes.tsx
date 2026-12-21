@@ -10,7 +10,7 @@
  *
  * Jerarquía visual: diseno.md §2 (NIVEL 1 dominante = DESTACADO, NIVEL 2 subdominante = BASICO)
  * Contraste:        diseno.md §1.2 REGLA 2 (WCAG AA mínimo 4.5:1)
- * Bordes:           DIRECTRICES AGENTS.md → rounded-none en TODO (0 bordes redondos)
+ * Bordes:           rounded-none en todo el componente (esquinas rectas)
  * Tipografía:       diseno.md §4.2 → fuente "Inter" desde Google Fonts (cargada globalmente)
  */
 
@@ -37,8 +37,7 @@ interface PricingPlanesProps {
 
 /** Calcula precio con IVA y lo formatea como string USD */
 function precioConIva(base: number, porcentaje: number): string {
-  // DIRECTRICES §2: no usar float nativo para cálculo monetario final.
-  // El resultado es solo display; el backend guarda el precio base en DECIMAL.
+  // Solo para visualización; el backend guarda el precio base en DECIMAL.
   const total = base + base * (porcentaje / 100);
   return total.toFixed(2);
 }

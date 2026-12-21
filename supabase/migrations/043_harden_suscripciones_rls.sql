@@ -1,7 +1,7 @@
 -- =============================================================================
--- MIGRACIÓN 025b: Endurecimiento de RLS en empresa_suscripciones
--- (Renombrada desde 025_fix_suscripciones_rls.sql para ejecutarse siempre
---  después de 025_suscripciones_concesionario.sql en orden alfabético.)
+-- MIGRACIÓN 043: Endurecimiento de RLS en empresa_suscripciones
+-- (Se ejecuta en orden correlativo tras 025_suscripciones_concesionario.sql
+--  y las migraciones de pagos/suscripciones posteriores.)
 -- =============================================================================
 -- Seguridad: los empleados autenticados solo tienen lectura (SELECT) sobre la
 -- suscripción de su empresa. Las altas/upgrades de plan deben ejecutarse

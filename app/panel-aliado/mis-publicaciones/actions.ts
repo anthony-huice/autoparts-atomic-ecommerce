@@ -13,7 +13,7 @@
  *   - Los RPC son SECURITY INVOKER (excepto vistas), por lo que las políticas
  *     RLS se aplican adicionalmente a las validaciones internas del RPC.
  *
- * DIRECTRICES:
+ * PERSISTENCIA:
  *   - Nunca DELETE físico: se usa soft_delete_vehiculo / soft_delete_repuesto.
  *   - Consistencia transaccional: todo cambio de estado va por RPC atómico.
  */
@@ -101,7 +101,7 @@ export async function cambiarEstadoRepuesto(
 // =============================================================================
 // ACTION: eliminarVehiculo
 // Soft Delete: establece deleted_at = NOW() via RPC autorizado por empresa/autor.
-// NUNCA elimina el registro físicamente (DIRECTRICES §2).
+// Nunca elimina el registro físicamente (usa soft delete).
 // =============================================================================
 export async function eliminarVehiculo(
   vehiculoId: string

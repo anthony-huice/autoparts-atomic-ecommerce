@@ -204,7 +204,7 @@ interface VehiculoBase {
   serial_carroceria: string;            // Oculto en publicación pública
   placas: string;                       // Oculto en publicación pública
   papeles_al_dia: boolean;
-  precio: string;                       // DECIMAL(12,2) → string (DIRECTRICES §2: no float para dinero)
+  precio: string;                       // DECIMAL(12,2) → string (evita errores de coma flotante)
   negociable: boolean;
   observacion: string | null;
   ubicacion: Ubicacion;
@@ -230,7 +230,7 @@ interface VehiculoBase {
   renovaciones_basico: number;
   /**
    * Precio cobrado por el plan en USD almacenado como string (DECIMAL → string
-   * para no incurrir en errores de coma flotante — DIRECTRICES §2).
+   * para no incurrir en errores de coma flotante).
    * BASICO: '0.00'. DESTACADO: '5.00'. IVA se calcula en runtime.
    */
   precio_plan_usd: string;

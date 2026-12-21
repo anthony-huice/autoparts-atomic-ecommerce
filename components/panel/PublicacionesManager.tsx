@@ -4,7 +4,7 @@
  * components/panel/PublicacionesManager.tsx
  *
  * Client Component que gestiona la lista de publicaciones del usuario.
- * Usa TanStack Query para el estado asíncrono (DIRECTRICES §3: Gestión de Estado).
+ * Usa TanStack Query para el estado asíncrono.
  *
  * Flujo:
  *   1. Recibe los datos iniciales del Server Component padre (SSR).
