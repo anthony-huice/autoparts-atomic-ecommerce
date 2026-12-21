@@ -1,7 +1,7 @@
 -- =============================================================================
 -- MIGRACIÓN 007: Funciones RPC Transaccionales (PL/pgSQL)
 -- Descripción: Agrupa operaciones multi-tabla en transacciones atómicas.
---              Implementa la directriz de "Consistencia Transaccional" (DIRECTRICES §2):
+--              Implementa la directriz de "Consistencia Transaccional":
 --              "Prohibido realizar múltiples peticiones consecutivas desde el cliente
 --               para operaciones que requieran consistencia."
 --
@@ -9,7 +9,8 @@
 --   Todas las funciones usan SECURITY INVOKER (comportamiento por defecto explícito).
 --   Esto garantiza que las políticas RLS de la migración 006 sean respetadas:
 --   la función se ejecuta con los privilegios del usuario que la invoca,
---   NO con los del propietario de la función (que sería SECURITY DEFINER).
+--   NO con los del propietario de la función (que sería SECURITY DEFINER
+SET search_path = public, pg_temp).
 --
 -- MANEJO DE ERRORES:
 --   PL/pgSQL envuelve automáticamente cada función en una transacción. Si ocurre
@@ -178,7 +179,7 @@ $$;
 --      Esto permite solo el primer empleado y luego la política normal toma control.
 
 COMMENT ON FUNCTION crear_empresa_con_representante(JSONB, UUID) IS
-  'RPC transaccional: crea una empresa y registra al creador como representante legal en una sola operación atómica. DIRECTRICES §2 — Consistencia Transaccional.';
+  'RPC transaccional: crea una empresa y registra al creador como representante legal en una sola operación atómica.
 
 
 -- =============================================================================
@@ -353,4 +354,4 @@ END;
 $$;
 
 COMMENT ON FUNCTION insertar_repuesto_con_compatibilidad(JSONB, JSONB) IS
-  'RPC transaccional: publica un repuesto e inserta su lista de compatibilidades vehiculares en una sola operación atómica. DIRECTRICES §2 — Consistencia Transaccional.';
+  'RPC transaccional: publica un repuesto e inserta su lista de compatibilidades vehiculares en una sola operación atómica.

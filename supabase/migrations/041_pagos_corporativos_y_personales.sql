@@ -14,6 +14,7 @@ CREATE OR REPLACE FUNCTION aprobar_pago(solicitud_id_param UUID)
 RETURNS VOID
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET search_path = public, pg_temp
 AS $$
 DECLARE
     v_solicitud solicitudes_pago%ROWTYPE;

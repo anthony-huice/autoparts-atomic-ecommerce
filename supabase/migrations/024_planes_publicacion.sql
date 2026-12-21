@@ -11,7 +11,7 @@
 --   3. CHECK constraint fotos         → máx 4 (BASICO) / máx 10 (DESTACADO)
 --   4. Función RPC `publicar_vehiculo` → inserta con plan, valida placa duplicada
 --                                        por usuario en BASICO, y guarda el
---                                        precio en USD (DIRECTRICES §2: no float)
+--                                        precio en USD
 --   5. Función RPC `renovar_plan_basico` → incrementa renovaciones y reinicia
 --                                           fecha_expiracion_plan +15 días
 --   6. Índices de soporte             → expiración, tipo de plan
@@ -51,7 +51,7 @@ ALTER TABLE vehiculos
   ADD COLUMN IF NOT EXISTS renovaciones_basico  SMALLINT      NOT NULL DEFAULT 0
   CHECK (renovaciones_basico >= 0);
 
--- Precio cobrado por el plan en USD (DECIMAL, no float — DIRECTRICES §2).
+-- Precio cobrado por el plan en USD (DECIMAL, no float —.
 -- BASICO: 0.00 USD (gratis). DESTACADO: 5.00 USD base. IVA se calcula en runtime.
 ALTER TABLE vehiculos
   ADD COLUMN IF NOT EXISTS precio_plan_usd      DECIMAL(12,2) NOT NULL DEFAULT 0.00
@@ -325,7 +325,7 @@ BEGIN
       USING ERRCODE = 'insufficient_privilege';
   END IF;
 
-  -- Leer plan y propietario con SELECT FOR UPDATE (consistencia transaccional — DIRECTRICES §2)
+  -- Leer plan y propietario con SELECT FOR UPDATE (consistencia transaccional —
   SELECT tipo_plan, creado_por_auth_id
     INTO v_tipo_plan, v_owner
     FROM vehiculos

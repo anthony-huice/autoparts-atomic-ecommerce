@@ -1,7 +1,7 @@
 -- =============================================================================
 -- MIGRACIÓN 003: Tablas `empresas` y `empleados_empresa`
 -- Descripción: `empresas` unifica aliados comerciales y concesionarios en una
---              única entidad discriminada por tipo_empresa (DIRECTRICES §2).
+--              única entidad discriminada por tipo_empresa.
 --              `empleados_empresa` es la tabla puente de relación laboral.
 -- =============================================================================
 

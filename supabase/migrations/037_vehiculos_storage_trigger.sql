@@ -41,7 +41,8 @@ BEGIN
 
     RETURN OLD;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public, pg_temp;
 
 -- Eliminamos el trigger si existe previamente para asegurar idempotencia
 DROP TRIGGER IF EXISTS trigger_eliminar_imagenes_vehiculo ON public.vehiculos;

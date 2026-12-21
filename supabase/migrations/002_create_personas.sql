@@ -2,7 +2,7 @@
 -- MIGRACIÓN 002: Tabla `personas`
 -- Descripción: Almacena cualquier individuo del sistema (comprador, empleado,
 --              dueño de concesionario, vendedor particular). Entidad unificada
---              según DIRECTRICES §2 "Unificación de Entidades".
+--              según
 -- =============================================================================
 
 CREATE TABLE personas (

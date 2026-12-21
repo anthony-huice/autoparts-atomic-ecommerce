@@ -35,7 +35,7 @@ CREATE TYPE combustible_enum AS ENUM (
 );
 
 -- Tipo de carrocería / categoría del vehículo
--- Originado del campo "TIPO" del formulario de tu jefe
+-- Clasificación base de tipo de vehículo
 CREATE TYPE tipo_vehiculo_enum AS ENUM (
   'CARGA',
   'SEDAN',

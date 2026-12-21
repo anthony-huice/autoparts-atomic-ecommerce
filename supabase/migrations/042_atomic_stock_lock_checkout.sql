@@ -2,14 +2,7 @@
 -- MIGRACIÓN 042: Control de Concurrencia de Inventario con Bloqueo Pesimista
 --                (SELECT ... FOR UPDATE) y Checkout Transaccional Atómico
 -- =============================================================================
--- Propósito:
---   Garantizar consistencia transaccional estricta (ACID) en compras simultáneas
---   de repuestos automotrices, eliminando condiciones de carrera (race conditions)
---   y sobre-venta (overselling) cuando múltiples compradores intentan adquirir
---   las últimas unidades de un SKU en el mismo milisegundo.
--- =============================================================================
 
--- 1. Extender la tabla `repuestos` con columnas de stock atómico y especificaciones JSONB
 ALTER TABLE public.repuestos
   ADD COLUMN IF NOT EXISTS stock INTEGER NOT NULL DEFAULT 5 CHECK (stock >= 0),
   ADD COLUMN IF NOT EXISTS especificaciones JSONB NOT NULL DEFAULT '{}'::JSONB;
@@ -21,7 +14,6 @@ CREATE INDEX IF NOT EXISTS idx_repuestos_stock_disponible
 CREATE INDEX IF NOT EXISTS idx_repuestos_especificaciones_gin
   ON public.repuestos USING GIN (especificaciones);
 
--- 2. Tabla de auditoría de órdenes transaccionales
 CREATE TABLE IF NOT EXISTS public.ordenes_compra_repuestos (
   id                UUID          PRIMARY KEY DEFAULT gen_random_uuid(),
   repuesto_id       UUID          NOT NULL REFERENCES public.repuestos(id),
@@ -38,35 +30,40 @@ CREATE TABLE IF NOT EXISTS public.ordenes_compra_repuestos (
 ALTER TABLE public.ordenes_compra_repuestos ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "ordenes_lectura_publica_sandbox" ON public.ordenes_compra_repuestos;
-CREATE POLICY "ordenes_lectura_publica_sandbox"
+DROP POLICY IF EXISTS "ordenes_lectura_propia_o_sandbox" ON public.ordenes_compra_repuestos;
+CREATE POLICY "ordenes_lectura_propia_o_sandbox"
   ON public.ordenes_compra_repuestos
-  FOR SELECT
-  USING (TRUE);
+  FOR SELECT TO authenticated, anon
+  USING (
+    modo_sandbox = TRUE
+    OR (auth.uid() IS NOT NULL AND comprador_auth_id = auth.uid())
+  );
 
 -- =============================================================================
 -- FUNCIÓN RPC: reservar_y_descontar_stock_atomico
 -- =============================================================================
--- Adquiere un bloqueo exclusivo a nivel de fila (ROW-LEVEL LOCK) mediante
--- `SELECT ... FOR UPDATE`. Cualquier transacción concurrente sobre el mismo
--- `p_repuesto_id` queda encolada por el motor PostgreSQL hasta que esta
--- transacción haga COMMIT o ROLLBACK, impidiendo lecturas sucias o sobre-venta.
+-- - Usuarios anónimos solo pueden operar sobre el SKU demostrativo de sandbox
+--   (`00000000-0000-0000-0000-000000000986`) con `p_es_sandbox = TRUE`.
+-- - Compras reales (`p_es_sandbox = FALSE`) exigen sesión autenticada.
+-- - `SELECT ... FOR UPDATE` serializa el acceso concurrente a nivel de fila.
 -- =============================================================================
 CREATE OR REPLACE FUNCTION public.reservar_y_descontar_stock_atomico(
   p_repuesto_id UUID,
   p_cantidad    INTEGER DEFAULT 1,
-  p_es_sandbox  BOOLEAN DEFAULT TRUE
+  p_es_sandbox  BOOLEAN DEFAULT FALSE
 )
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, pg_temp
 AS $$
 DECLARE
+  c_sandbox_sku   CONSTANT UUID := '00000000-0000-0000-0000-000000000986';
   v_stock_actual  INTEGER;
   v_precio        DECIMAL(12,2);
-  v_estado        estado_publicacion_enum;
+  v_estado        public.estado_publicacion_enum;
   v_nuevo_stock   INTEGER;
-  v_nuevo_estado  estado_publicacion_enum;
+  v_nuevo_estado  public.estado_publicacion_enum;
   v_orden_id      UUID;
   v_inicio_tx     TIMESTAMPTZ := clock_timestamp();
   v_duracion_ms   NUMERIC(10,3);
@@ -76,10 +73,16 @@ BEGIN
       USING ERRCODE = 'invalid_parameter_value';
   END IF;
 
-  -- ---------------------------------------------------------------------------
-  -- PASO CRÍTICO: Bloqueo Pesimista de Fila (SELECT ... FOR UPDATE)
-  -- Serializa el acceso concurrente exclusivamente sobre la fila del SKU.
-  -- ---------------------------------------------------------------------------
+  IF NOT p_es_sandbox AND auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Autenticación requerida para reservar inventario real.'
+      USING ERRCODE = 'insufficient_privilege';
+  END IF;
+
+  IF p_es_sandbox AND auth.uid() IS NULL AND p_repuesto_id <> c_sandbox_sku THEN
+    RAISE EXCEPTION 'El modo sandbox público está restringido al SKU demostrativo.'
+      USING ERRCODE = 'insufficient_privilege';
+  END IF;
+
   SELECT stock, precio, estado
     INTO v_stock_actual, v_precio, v_estado
     FROM public.repuestos
@@ -98,9 +101,8 @@ BEGIN
       USING ERRCODE = 'check_violation';
   END IF;
 
-  -- Calcular nuevo inventario y transición automática de estado
   v_nuevo_stock := v_stock_actual - p_cantidad;
-  v_nuevo_estado := CASE WHEN v_nuevo_stock = 0 THEN 'VENDIDO'::estado_publicacion_enum ELSE v_estado END;
+  v_nuevo_estado := CASE WHEN v_nuevo_stock = 0 THEN 'VENDIDO'::public.estado_publicacion_enum ELSE v_estado END;
 
   UPDATE public.repuestos
      SET stock       = v_nuevo_stock,
@@ -108,7 +110,6 @@ BEGIN
          fecha_venta = CASE WHEN v_nuevo_stock = 0 THEN NOW() ELSE fecha_venta END
    WHERE id = p_repuesto_id;
 
-  -- Registrar recibo de auditoría en la misma transacción atómica
   INSERT INTO public.ordenes_compra_repuestos (
     repuesto_id,
     comprador_auth_id,
@@ -147,4 +148,29 @@ BEGIN
 END;
 $$;
 
+REVOKE ALL ON FUNCTION public.reservar_y_descontar_stock_atomico(UUID, INTEGER, BOOLEAN) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.reservar_y_descontar_stock_atomico(UUID, INTEGER, BOOLEAN) TO anon, authenticated;
+
+-- Helper acotado exclusivamente al SKU de demostración del sandbox
+CREATE OR REPLACE FUNCTION public.reset_sandbox_demo_stock(p_stock INTEGER DEFAULT 2)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  c_sandbox_sku CONSTANT UUID := '00000000-0000-0000-0000-000000000986';
+  v_target      INTEGER := LEAST(GREATEST(COALESCE(p_stock, 2), 1), 10);
+BEGIN
+  UPDATE public.repuestos
+     SET stock = v_target,
+         estado = 'ACTIVO'::public.estado_publicacion_enum,
+         fecha_venta = NULL
+   WHERE id = c_sandbox_sku;
+
+  RETURN jsonb_build_object('ok', TRUE, 'repuesto_id', c_sandbox_sku, 'stock', v_target);
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.reset_sandbox_demo_stock(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.reset_sandbox_demo_stock(INTEGER) TO anon, authenticated;

@@ -17,7 +17,8 @@
 --   empleado activo puede gestionar el inventario de la empresa.
 --
 -- SEGURIDAD:
---   - Funciones 1 y 2: SECURITY DEFINER (necesario para evitar que RLS de UPDATE
+--   - Funciones 1 y 2: SECURITY DEFINER
+SET search_path = public, pg_temp (necesario para evitar que RLS de UPDATE
 --     bloquee el contador de vistas de visitantes anónimos). La función valida
 --     que el vehiculo/repuesto existe y está activo antes del UPDATE.
 --     El riesgo es mínimo: solo incrementa un contador, no muta datos sensibles.
@@ -38,10 +39,12 @@
 --            atómica. Llamada desde un Client Component (<ViewTracker />) al
 --            montarse en el navegador, garantizando conteo real (no ISR/caché).
 --
--- Por qué SECURITY DEFINER:
+-- Por qué SECURITY DEFINER
+SET search_path = public, pg_temp:
 --   La política RLS vehiculos_update_propietario bloquea UPDATEs de visitantes
 --   no propietarios. El contador de vistas debe funcionar para cualquier usuario
---   (incluso anónimo). SECURITY DEFINER ejecuta con privilegios del owner (postgres)
+--   (incluso anónimo). SECURITY DEFINER
+SET search_path = public, pg_temp ejecuta con privilegios del owner (postgres)
 --   y así bypasea RLS de forma acotada a esta sola operación de incremento.
 --
 -- Parámetros:
@@ -74,7 +77,8 @@ $$;
 
 COMMENT ON FUNCTION incrementar_vistas_vehiculo(UUID) IS
   'RPC atómico: incrementa el contador de vistas de un vehículo activo. '
-  'SECURITY DEFINER para funcionar con visitantes anónimos. '
+  'SECURITY DEFINER
+SET search_path = public, pg_temp para funcionar con visitantes anónimos. '
   'Invocado desde <ViewTracker /> (Client Component) en la página de detalle. (033)';
 
 -- Permisos: anon y authenticated pueden invocar (es una lectura-escritura controlada)
@@ -105,7 +109,8 @@ $$;
 
 COMMENT ON FUNCTION incrementar_vistas_repuesto(UUID) IS
   'RPC atómico: incrementa el contador de vistas de un repuesto activo. '
-  'SECURITY DEFINER para visitantes anónimos. (033)';
+  'SECURITY DEFINER
+SET search_path = public, pg_temp para visitantes anónimos. (033)';
 
 GRANT EXECUTE ON FUNCTION incrementar_vistas_repuesto(UUID) TO anon, authenticated;
 

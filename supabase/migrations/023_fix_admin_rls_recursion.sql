@@ -6,6 +6,7 @@
 -- =============================================================================
 
 -- 1. Crear una función SECURITY DEFINER
+SET search_path = public, pg_temp
 -- Esta función lee la tabla omitiendo RLS para evitar el ciclo infinito
 CREATE OR REPLACE FUNCTION public.is_superadmin(user_uid UUID)
 RETURNS BOOLEAN

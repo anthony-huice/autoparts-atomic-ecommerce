@@ -2,7 +2,7 @@
 -- AutoParts Pro — Datos Semilla Realistas (20 Repuestos en 4 Categorías)
 -- =============================================================================
 -- Incluye ítems con stock = 2 para probar el bloqueo atómico de concurrencia
--- (SELECT ... FOR UPDATE) desde el Recruiter Sandbox Mode.
+-- (SELECT ... FOR UPDATE) desde el Sandbox Interactivo de Concurrencia.
 -- =============================================================================
 
 -- 1. Asegurar las 4 categorías principales del catálogo técnico
@@ -25,7 +25,14 @@ DECLARE
 BEGIN
   SELECT id INTO v_demo_user_id FROM auth.users LIMIT 1;
 
-  -- Si existe un usuario base en auth.users, poblar los 20 repuestos vinculados
+  -- Si la BD está limpia (sin usuarios), crear usuario semilla demostrativo
+  IF v_demo_user_id IS NULL THEN
+    v_demo_user_id := '00000000-0000-0000-0000-000000000001';
+    INSERT INTO auth.users (id, email)
+    VALUES (v_demo_user_id, 'demo@autopartspro.local')
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
+
   IF v_demo_user_id IS NOT NULL THEN
     INSERT INTO public.empresas (
       id, tipo_empresa, razon_social, nombre_comercial, rif, direccion,
@@ -52,17 +59,26 @@ BEGIN
     -- =========================================================================
     -- CATEGORÍA 1: SISTEMA DE FRENOS (5 SKUs)
     -- =========================================================================
+    -- SKU determinista enlazado al sandbox de concurrencia (/pagos)
+    INSERT INTO public.repuestos (
+      id, categoria_id, vendedor_tipo, vendedor_empresa_id, nombre_repuesto, marca_repuesto,
+      numero_parte, es_nuevo, precio, stock, negociable, observacion, especificaciones,
+      ubicacion, imagenes_url, creado_por_auth_id, estado, estado_verificacion
+    ) VALUES (
+      '00000000-0000-0000-0000-000000000986',
+      v_cat_frenos, 'EMPRESA', v_empresa_id, 'Juego de Pastillas de Freno Cerámicas Delanteras QuietCast', 'Bosch', 'BRK-BOSCH-0986', TRUE, 54.00, 2, FALSE,
+      'Compuesto cerámico de baja emisión de polvo y laminilla antirruido multicapa.',
+      '{"material": "Cerámica Avanzada", "posicion": "Delantera", "incluye_herrajes": true, "norma": "ECE-R90"}'::JSONB,
+      '{"estado": "Distrito Capital", "ciudad": "Caracas"}'::JSONB,
+      ARRAY['https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=900&q=80'],
+      v_demo_user_id, 'ACTIVO', 'APROBADO'
+    ) ON CONFLICT (id) DO NOTHING;
+
     INSERT INTO public.repuestos (
       categoria_id, vendedor_tipo, vendedor_empresa_id, nombre_repuesto, marca_repuesto,
       numero_parte, es_nuevo, precio, stock, negociable, observacion, especificaciones,
       ubicacion, imagenes_url, creado_por_auth_id, estado, estado_verificacion
     ) VALUES
-    (v_cat_frenos, 'EMPRESA', v_empresa_id, 'Juego de Pastillas de Freno Cerámicas Delanteras QuietCast', 'Bosch', 'BRK-BOSCH-0986', TRUE, 54.00, 2, FALSE,
-      'Compuesto cerámico de baja emisión de polvo y laminilla antirruido multicapa.',
-      '{"material": "Cerámica Avanzada", "posicion": "Delantera", "incluye_herrajes": true, "norma": "ECE-R90"}'::JSONB,
-      '{"estado": "Distrito Capital", "ciudad": "Caracas"}'::JSONB,
-      ARRAY['https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=900&q=80'],
-      v_demo_user_id, 'ACTIVO', 'APROBADO'),
 
     (v_cat_frenos, 'EMPRESA', v_empresa_id, 'Par de Discos de Freno Ventilados Ranurados UV Coated', 'Brembo', 'BRK-BREMBO-09A417', TRUE, 128.50, 4, FALSE,
       'Recubrimiento anticorrosión UV y ventilación por pilares para disipación térmica extrema.',

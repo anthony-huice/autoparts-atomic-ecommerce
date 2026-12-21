@@ -4,8 +4,10 @@
 -- y ajuste para permitir la creación inicial (bootstrap) de la empresa.
 -- ==============================================================================
 
--- 1. Funciones SECURITY DEFINER para chequear permisos sin disparar RLS recursivo
--- Al ser SECURITY DEFINER, estas funciones bypassean RLS al leer la tabla, rompiendo
+-- 1. Funciones SECURITY DEFINER
+SET search_path = public, pg_temp para chequear permisos sin disparar RLS recursivo
+-- Al ser SECURITY DEFINER
+SET search_path = public, pg_temp, estas funciones bypassean RLS al leer la tabla, rompiendo
 -- el ciclo de recursión infinito de PostgreSQL.
 CREATE OR REPLACE FUNCTION public.is_miembro_empresa(p_empresa_id UUID)
 RETURNS BOOLEAN
@@ -81,8 +83,10 @@ CREATE POLICY "empresas_update_representante"
   WITH CHECK (is_representante_empresa(id));
 
 -- 4. Actualizar el RPC crear_empresa_con_representante a SECURITY DEFINER
+SET search_path = public, pg_temp
 -- Esto garantiza que no haya bloqueos de RLS durante las transacciones iniciales.
--- Al usar SECURITY DEFINER la función se ejecuta con permisos de administrador, 
+-- Al usar SECURITY DEFINER
+SET search_path = public, pg_temp la función se ejecuta con permisos de administrador, 
 -- PERO es segura porque valida internamente que p_persona_id pertenece a auth.uid()
 CREATE OR REPLACE FUNCTION crear_empresa_con_representante(
   p_empresa_data  JSONB,

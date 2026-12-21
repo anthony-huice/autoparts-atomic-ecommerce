@@ -45,7 +45,8 @@ BEGIN
 
     RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public, pg_temp;
 
 -- Trigger asociado
 DROP TRIGGER IF EXISTS trigger_validar_publicacion_repuesto_limite ON public.repuestos;

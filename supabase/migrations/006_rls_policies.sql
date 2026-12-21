@@ -5,7 +5,8 @@
 --
 -- CORRECCIONES APLICADAS SOBRE LA PROPUESTA:
 --   V-1: Todo UPDATE lleva USING + WITH CHECK para prevenir transferencia de propiedad.
---   V-2: La exposición pública de personas se resuelve con una VIEW (security definer),
+--   V-2: La exposición pública de personas se resuelve con una VIEW (security definer
+SET search_path = public, pg_temp),
 --        NO con subconsultas dentro de políticas RLS.
 --   V-3: Políticas añadidas para empresas, empleados_empresa, categorias_repuestos
 --        y compatibilidad_repuestos (omitidas en la propuesta original).

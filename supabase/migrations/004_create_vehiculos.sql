@@ -3,8 +3,8 @@
 -- Descripción: Inventario principal de vehículos. Implementa el patrón
 --              polimórfico de vendedor (PARTICULAR vs EMPRESA) mediante
 --              el campo vendedor_tipo y dos FK opcionales mutuamente excluyentes.
---              Soft Delete habilitado (DIRECTRICES §2).
---              Precio estrictamente en USD DECIMAL(12,2) (DIRECTRICES §2).
+--              Soft Delete habilitado.
+--              Precio estrictamente en USD DECIMAL(12,2).
 --              `creado_por_auth_id`: permite RLS de evaluación directa en fila
 --              (sin subconsulta) y auditoría de empleado exacto en empresas.
 -- =============================================================================
