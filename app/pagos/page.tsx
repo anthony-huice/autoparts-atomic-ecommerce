@@ -20,7 +20,7 @@ export default function PagosPage() {
           Checkout &amp; Conciliación de Orden
         </h1>
         <p className="text-sm text-slate-600">
-          Prueba el bloqueo atómico de inventario en tiempo real (Recruiter Sandbox Mode) o procesa una orden de pago.
+          Prueba el bloqueo atómico de inventario en tiempo real (sandbox interactivo de concurrencia) o procesa una orden de pago.
         </p>
       </div>
 

@@ -1,5 +1,6 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { sanitizePostgrestSearch } from "@/lib/security";
 import { type Repuesto } from "@/types/database";
 
 const fetchRepuestos = async (pageParam: number, query: string): Promise<Repuesto[]> => {
@@ -7,6 +8,7 @@ const fetchRepuestos = async (pageParam: number, query: string): Promise<Repuest
   const perPage = 16;
   const from = pageParam * perPage;
   const to = from + perPage - 1;
+  const safeQuery = sanitizePostgrestSearch(query);
 
   let dbQuery = supabase
     .from("repuestos")
@@ -15,8 +17,8 @@ const fetchRepuestos = async (pageParam: number, query: string): Promise<Repuest
     .order("created_at", { ascending: false })
     .range(from, to);
 
-  if (query) {
-    dbQuery = dbQuery.or(`nombre_repuesto.ilike.%${query}%,marca_repuesto.ilike.%${query}%`);
+  if (safeQuery) {
+    dbQuery = dbQuery.or(`nombre_repuesto.ilike.%${safeQuery}%,marca_repuesto.ilike.%${safeQuery}%`);
   }
 
   const { data, error } = await dbQuery;
@@ -25,7 +27,7 @@ const fetchRepuestos = async (pageParam: number, query: string): Promise<Repuest
     throw new Error(error.message);
   }
 
-  return data as Repuesto[];
+  return (data ?? []) as Repuesto[];
 };
 
 export const useRepuestos = (initialData: Repuesto[], query: string) => {
@@ -34,13 +36,12 @@ export const useRepuestos = (initialData: Repuesto[], query: string) => {
     queryFn: ({ pageParam = 1 }) => fetchRepuestos(pageParam, query),
     initialPageParam: 1,
     getNextPageParam: (lastPage, allPages) => {
-      // Si la última página trajo menos de 16 elementos, ya no hay más resultados.
       return lastPage.length === 16 ? allPages.length : undefined;
     },
     initialData: {
       pages: [initialData],
-      pageParams: [0], // La página 0 fue la que cargó SSR (from 0 to 15)
+      pageParams: [0],
     },
-    staleTime: 1000 * 60 * 5, // 5 minutos de stale time
+    staleTime: 1000 * 60 * 5,
   });
 };

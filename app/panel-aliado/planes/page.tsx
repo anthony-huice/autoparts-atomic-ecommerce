@@ -86,38 +86,13 @@ export default function PlanesConcesionarioPage() {
 
     setSubmitting(true);
     try {
-      let fechaFin: string | null = null;
-      let precio = 0.00;
-
-      if (planSeleccionado === "DESTACADO") {
-        const d = new Date();
-        d.setDate(d.getDate() + 45);
-        fechaFin = d.toISOString();
-        precio = 20.00;
-      } else if (planSeleccionado === "PREMIUM") {
-        const d = new Date();
-        d.setDate(d.getDate() + 60);
-        fechaFin = d.toISOString();
-        precio = 50.00;
-      }
-
-      // Upsert suscripción
-      const { error } = await supabase
-        .from("empresa_suscripciones")
-        .upsert({
-          empresa_id: empresaId,
-          tipo_plan: planSeleccionado,
-          fecha_fin: fechaFin,
-          precio_pagado_usd: precio,
-          updated_at: new Date().toISOString(),
-        }, { onConflict: "empresa_id" });
-
-      if (error) throw error;
-
-      toast.success(isUpdating ? "Suscripción actualizada exitosamente" : "Plan seleccionado exitosamente");
-      router.push("/panel-aliado");
-    } catch (error: any) {
-      toast.error(error.message || "Error al procesar la suscripción");
+      toast.info(`Redirigiendo a checkout verificado para plan ${planSeleccionado}...`);
+      router.push(
+        `/pagos?plan=${encodeURIComponent(planSeleccionado)}&empresa=${encodeURIComponent(empresaId)}`
+      );
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : "Error al procesar la suscripción";
+      toast.error(msg);
     } finally {
       setSubmitting(false);
     }
