@@ -1,35 +1,35 @@
 "use client";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
-import { useCallback, useRef } from "react";
+import { useCallback, useMemo } from "react";
 import { Vehiculo } from "@/types/database";
 import { VehiculoCard } from "@/components/ui/VehiculoCard";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export function HeroCarousel({ vehiculos }: { vehiculos: Vehiculo[] }) {
-  // Embla docs recomienda fuertemente useRef para evitar reinstanciación en renders
-  const plugin = useRef(
-    Autoplay({ delay: 4000, stopOnInteraction: false, stopOnMouseEnter: true })
+  const plugin = useMemo(
+    () => Autoplay({ delay: 4000, stopOnInteraction: false, stopOnMouseEnter: true }),
+    []
   );
 
   const [emblaRef, emblaApi] = useEmblaCarousel(
     { loop: true, align: "start", skipSnaps: false },
-    [plugin.current]
+    [plugin]
   );
 
   const scrollPrev = useCallback(() => {
     if (emblaApi) {
       emblaApi.scrollPrev();
-      plugin.current.reset(); // Reiniciar el timer en vez de matarlo
+      plugin.reset();
     }
-  }, [emblaApi]);
+  }, [emblaApi, plugin]);
 
   const scrollNext = useCallback(() => {
     if (emblaApi) {
       emblaApi.scrollNext();
-      plugin.current.reset(); // Reiniciar el timer en vez de matarlo
+      plugin.reset();
     }
-  }, [emblaApi]);
+  }, [emblaApi, plugin]);
 
   if (!vehiculos || vehiculos.length === 0) return null;
 

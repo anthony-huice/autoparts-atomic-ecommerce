@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
 import { z } from "zod";
+import type { Resolver } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createClient } from "@/lib/supabase/client";
@@ -64,7 +65,13 @@ export default function NuevoVehiculoPage() {
   const queryClient = useQueryClient();
   const { data: user } = useSession();
   const [personaId, setPersonaId] = useState<string | null>(null);
-  const [empresas, setEmpresas] = useState<any[]>([]);
+  interface EmpresaItem {
+    id: string;
+    tipo_empresa?: string | null;
+    razon_social?: string | null;
+    nombre_comercial?: string | null;
+  }
+  const [empresas, setEmpresas] = useState<EmpresaItem[]>([]);
   const [isAliadoOnly, setIsAliadoOnly] = useState(false);
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
   
@@ -85,7 +92,7 @@ export default function NuevoVehiculoPage() {
     watch,
     setValue,
   } = useForm<VehiculoFormValues>({
-    resolver: zodResolver(vehiculoSchema) as any,
+    resolver: zodResolver(vehiculoSchema) as unknown as Resolver<VehiculoFormValues>,
     defaultValues: {
       tipo_vehiculo: "SEDAN",
       transmision: "AUTOMATICO",
@@ -118,17 +125,27 @@ export default function NuevoVehiculoPage() {
           .select("empresa_id, empresas(tipo_empresa, razon_social, nombre_comercial)")
           .eq("persona_id", p.id);
         if (e && e.length > 0) {
-          const activeEmpresas = e.filter((item: any) => item.empresas);
-          const hasConcesionario = activeEmpresas.some((item: any) => item.empresas.tipo_empresa === 'CONCESIONARIO');
-          const hasAliado = activeEmpresas.some((item: any) => item.empresas.tipo_empresa === 'ALIADO_COMERCIAL');
+          interface EmpRow {
+            empresa_id: string;
+            empresas: Omit<EmpresaItem, "id"> | Array<Omit<EmpresaItem, "id">> | null;
+          }
+          const activeEmpresas = (e as unknown as EmpRow[])
+            .map((item) => ({
+              empresa_id: item.empresa_id,
+              empresas: Array.isArray(item.empresas) ? item.empresas[0] : item.empresas,
+            }))
+            .filter((item): item is { empresa_id: string; empresas: Omit<EmpresaItem, "id"> } => Boolean(item.empresas));
+          const hasConcesionario = activeEmpresas.some((item) => item.empresas.tipo_empresa === 'CONCESIONARIO');
+          const hasAliado = activeEmpresas.some((item) => item.empresas.tipo_empresa === 'ALIADO_COMERCIAL');
           
           if (!hasConcesionario && hasAliado) {
              setIsAliadoOnly(true);
           } else if (hasConcesionario) {
-             const concesionarios = activeEmpresas.map((item: any) => ({ id: item.empresa_id, ...item.empresas }));
+             const concesionarios = activeEmpresas.map((item) => ({ id: item.empresa_id, ...item.empresas }));
              setEmpresas(concesionarios);
              
-             const mainEmpresaId = concesionarios.find((c: any) => c.tipo_empresa === 'CONCESIONARIO').id;
+             const mainEmpresaId = concesionarios.find((c) => c.tipo_empresa === 'CONCESIONARIO')?.id;
+             if (!mainEmpresaId) return;
              
              // Obtener plan
              const { data: suscripcion } = await supabase
@@ -209,7 +226,7 @@ export default function NuevoVehiculoPage() {
          }
       }
 
-      const payload: any = {
+      const payload: Record<string, unknown> = {
         propietario_id: personaId,
         creado_por_auth_id: user.id,
         marca: data.marca,
@@ -263,8 +280,9 @@ export default function NuevoVehiculoPage() {
       queryClient.invalidateQueries({ queryKey: ["vehiculos"] });
       router.push("/panel-aliado");
     },
-    onError: (error: any) => {
-      toast.error(error.message || "Error al publicar vehículo");
+    onError: (error: unknown) => {
+      const msg = error instanceof Error ? error.message : "Error al publicar vehículo";
+      toast.error(msg);
     },
   });
 
@@ -363,7 +381,7 @@ export default function NuevoVehiculoPage() {
         )}
       </div>{" "}
       <form
-        onSubmit={handleSubmit((data: any) => {
+        onSubmit={handleSubmit((data) => {
           if (isParticular && (!data.estado_ubicacion || !data.ciudad_ubicacion)) {
             toast.error("Por favor ingresa tu Estado y Ciudad de ubicación");
             return;

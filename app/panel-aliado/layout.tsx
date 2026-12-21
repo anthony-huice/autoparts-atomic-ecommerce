@@ -43,7 +43,7 @@ export default async function PanelLayout({
         const empresaData = Array.isArray(empleado.empresas) 
           ? empleado.empresas[0] 
           : empleado.empresas;
-        estadoVerificacion = (empresaData as any)?.estado_verificacion || null;
+        estadoVerificacion = (empresaData as { estado_verificacion?: string | null } | null)?.estado_verificacion || null;
       } else {
         estadoVerificacion = persona.estado_verificacion || null;
         if (estadoVerificacion === null && persona.foto_cedula_url) {

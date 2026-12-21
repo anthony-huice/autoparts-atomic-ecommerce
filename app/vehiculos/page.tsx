@@ -1,12 +1,13 @@
 import { createClient } from "@/lib/supabase/server";
+import { getCutoffIsoDaysAgo } from "@/lib/security";
 import { VehiculoCard } from "@/components/ui/VehiculoCard";
 import { VehiculosFiltros } from "@/components/ui/VehiculosFiltros";
 import Link from "next/link";
 import { type Vehiculo } from "@/types/database";
 
 export const metadata = {
-  title: "Catálogo de Vehículos | E-Commerce Automotriz",
-  description: "Encuentra los mejores vehículos nuevos y usados del mercado.",
+  title: "Catálogo de Vehículos | AutoParts Pro",
+  description: "Encuentra los mejores vehículos nuevos y usados en AutoParts Pro.",
 };
 
 // ─── Tipos de searchParams soportados ────────────────────────────────────────
@@ -49,9 +50,7 @@ export default async function VehiculosPage({
   // ── Fecha de corte para el Ribbon VENDIDO (7 días) ──────────────────────
   // Vehículos VENDIDO con fecha_venta dentro de los últimos 7 días aún
   // aparecen en el catálogo con el Ribbon rojo. Pasados 7 días, se ocultan.
-  const fechaCorte7Dias = new Date(
-    Date.now() - 7 * 24 * 60 * 60 * 1000
-  ).toISOString();
+  const fechaCorte7Dias = getCutoffIsoDaysAgo(7);
 
   // ── Consulta SSR a Supabase con filtros ────────────────────────────────────
   let dbQuery = supabase

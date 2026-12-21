@@ -14,7 +14,7 @@ import {
 type RepuestoWithCategoria = Repuesto & {
   categorias_repuestos?: { nombre: string } | null;
 };
-type PromiseDataType = Promise<[any, any]>;
+type PromiseDataType = Promise<[{ data: Vehiculo[] | null }, { data: RepuestoWithCategoria[] | null }]>;
 
 async function HeroCarouselWrapper({ dataPromise }: { dataPromise: PromiseDataType }) {
   const [vehiculosRes] = await dataPromise;
@@ -249,7 +249,7 @@ export default async function Home() {
           <div className="relative flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
             {" "}
             <Link
-              href="/registro"
+              href="/login"
               className="px-8 py-4 bg-white text-slate-900 hover:bg-slate-100 font-black rounded-none transition-colors "
             >
               {" "}

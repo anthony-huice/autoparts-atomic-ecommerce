@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo } from "react";
 import { useInView } from "react-intersection-observer";
 import { RepuestoCard } from "./RepuestoCard";
@@ -37,7 +38,7 @@ export function RepuestosGrid({ initialData, query }: RepuestosGridProps) {
         <ul className="text-slate-600 text-left list-disc list-inside space-y-1 text-sm md:text-base">
           <li>Revisa la ortografía.</li>
           <li>Usa términos más generales.</li>
-          <li>Navega por <a href="/" className="text-blue-600 hover:underline">categorías</a> para encontrar un repuesto similar.</li>
+          <li>Navega por <Link href="/" className="text-blue-600 hover:underline">categorías</Link> para encontrar un repuesto similar.</li>
         </ul>
       </div>
     );

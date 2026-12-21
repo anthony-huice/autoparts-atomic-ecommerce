@@ -37,7 +37,7 @@ export function ImageUpload({
         "El archivo seleccionado no es una imagen válida.",
       );
       toast.error(error.message);
-      if (onUploadError) onUploadError(error);
+      if (onUploadError) onUploadError(error instanceof Error ? error : new Error(String(error)));
       return;
     }
     /* Validate size (max 5MB) */
@@ -46,7 +46,7 @@ export function ImageUpload({
         "La imagen excede el tamaño máximo permitido de 5MB.",
       );
       toast.error(error.message);
-      if (onUploadError) onUploadError(error);
+      if (onUploadError) onUploadError(error instanceof Error ? error : new Error(String(error)));
       return;
     }
     setIsUploading(true);
@@ -89,10 +89,11 @@ export function ImageUpload({
       setPreviewUrl(preview);
       toast.success("Imagen subida exitosamente");
       onUploadSuccess(savedValue);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error uploading image:", error);
-      toast.error(`Error al subir imagen: ${error.message}`);
-      if (onUploadError) onUploadError(error);
+      const msg = error instanceof Error ? error.message : "Error desconocido";
+      toast.error(`Error al subir imagen: ${msg}`);
+      if (onUploadError) onUploadError(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) {

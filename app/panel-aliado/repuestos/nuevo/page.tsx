@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
 import { z } from "zod";
+import type { Resolver } from "react-hook-form";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createClient } from "@/lib/supabase/client";
@@ -52,8 +53,18 @@ export default function NuevoRepuestoPage() {
   const queryClient = useQueryClient();
   const { data: user } = useSession();
   const [personaId, setPersonaId] = useState<string | null>(null);
-  const [empresas, setEmpresas] = useState<any[]>([]);
-  const [categorias, setCategorias] = useState<any[]>([]);
+  interface EmpresaItem {
+    id: string;
+    tipo_empresa?: string | null;
+    razon_social?: string | null;
+    nombre_comercial?: string | null;
+  }
+  interface CategoriaItem {
+    id: string;
+    nombre: string;
+  }
+  const [empresas, setEmpresas] = useState<EmpresaItem[]>([]);
+  const [categorias, setCategorias] = useState<CategoriaItem[]>([]);
   const [isConcesionarioOnly, setIsConcesionarioOnly] = useState(false);
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
 
@@ -65,7 +76,7 @@ export default function NuevoRepuestoPage() {
     setValue,
     watch,
   } = useForm<RepuestoFormValues>({
-    resolver: zodResolver(repuestoSchema) as any,
+    resolver: zodResolver(repuestoSchema) as unknown as Resolver<RepuestoFormValues>,
     defaultValues: {
       es_nuevo: true,
       negociable: false,
@@ -102,13 +113,22 @@ export default function NuevoRepuestoPage() {
           .select("empresa_id, empresas(tipo_empresa, razon_social, nombre_comercial)")
           .eq("persona_id", p.id);
         if (e && e.length > 0) {
-          const activeEmpresas = e.filter((item: any) => item.empresas);
-          const hasAliado = activeEmpresas.some((item: any) => item.empresas.tipo_empresa === 'ALIADO_COMERCIAL');
+          interface EmpRow {
+            empresa_id: string;
+            empresas: Omit<EmpresaItem, "id"> | Array<Omit<EmpresaItem, "id">> | null;
+          }
+          const activeEmpresas = (e as unknown as EmpRow[])
+            .map((item) => ({
+              empresa_id: item.empresa_id,
+              empresas: Array.isArray(item.empresas) ? item.empresas[0] : item.empresas,
+            }))
+            .filter((item): item is { empresa_id: string; empresas: Omit<EmpresaItem, "id"> } => Boolean(item.empresas));
+          const hasAliado = activeEmpresas.some((item) => item.empresas.tipo_empresa === 'ALIADO_COMERCIAL');
           
           if (!hasAliado) {
              setIsConcesionarioOnly(true);
           } else {
-             setEmpresas(activeEmpresas.map((item: any) => ({ id: item.empresa_id, ...item.empresas })));
+             setEmpresas(activeEmpresas.map((item) => ({ id: item.empresa_id, ...item.empresas })));
           }
         } else {
           setIsConcesionarioOnly(true);
@@ -133,7 +153,7 @@ export default function NuevoRepuestoPage() {
          }
       }
 
-      const p_repuesto_data: any = {
+      const p_repuesto_data: Record<string, unknown> = {
         categoria_id: data.categoria_id,
         nombre_repuesto: data.nombre_repuesto,
         marca_repuesto: data.marca_repuesto || null,
@@ -169,8 +189,9 @@ export default function NuevoRepuestoPage() {
       queryClient.invalidateQueries({ queryKey: ["repuestos"] });
       router.push("/panel-aliado");
     },
-    onError: (error: any) => {
-      toast.error(error.message || "Error al publicar repuesto");
+    onError: (error: unknown) => {
+      const msg = error instanceof Error ? error.message : "Error al publicar repuesto";
+      toast.error(msg);
     },
   });
 
@@ -208,7 +229,7 @@ export default function NuevoRepuestoPage() {
         </p>
       </div>
       <form
-        onSubmit={handleSubmit((data: any) => mutation.mutate(data))}
+        onSubmit={handleSubmit((data) => mutation.mutate(data))}
         className="space-y-8"
       >
         {/* Imágenes */}

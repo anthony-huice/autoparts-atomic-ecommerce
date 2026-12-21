@@ -126,8 +126,8 @@ export default async function VerificacionesPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {pendientesPublicaciones.map((item: any) => (
-              <ModerationCard key={item.id} item={item} />
+            {pendientesPublicaciones.map((item) => (
+              <ModerationCard key={item.id} item={item as Parameters<typeof ModerationCard>[0]["item"]} />
             ))}
           </div>
         )}

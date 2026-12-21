@@ -62,7 +62,7 @@ export default async function PanelInicio() {
         const empresaData = Array.isArray(empleado.empresas)
           ? empleado.empresas[0]
           : empleado.empresas;
-        estadoVerificacion = (empresaData as any)?.estado_verificacion || null;
+        estadoVerificacion = (empresaData as { estado_verificacion?: string | null } | null)?.estado_verificacion || null;
       } else {
         isParticular = true;
         estadoVerificacion = persona.estado_verificacion || null;

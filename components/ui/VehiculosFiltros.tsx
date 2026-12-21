@@ -141,16 +141,20 @@ function FiltroPrecio({
   onMinChange: (v: string) => void;
   onMaxChange: (v: string) => void;
 }) {
+  const [prevMinPrecio, setPrevMinPrecio] = useState(minPrecio);
+  const [prevMaxPrecio, setPrevMaxPrecio] = useState(maxPrecio);
   const [tempMin, setTempMin] = useState(minPrecio === PRECIO_MIN ? "" : String(minPrecio));
   const [tempMax, setTempMax] = useState(maxPrecio === PRECIO_MAX ? "" : String(maxPrecio));
 
-  useEffect(() => {
+  if (prevMinPrecio !== minPrecio) {
+    setPrevMinPrecio(minPrecio);
     setTempMin(minPrecio === PRECIO_MIN ? "" : String(minPrecio));
-  }, [minPrecio]);
+  }
 
-  useEffect(() => {
+  if (prevMaxPrecio !== maxPrecio) {
+    setPrevMaxPrecio(maxPrecio);
     setTempMax(maxPrecio === PRECIO_MAX ? "" : String(maxPrecio));
-  }, [maxPrecio]);
+  }
 
   const handleMinBlur = () => {
     onMinChange(tempMin);
@@ -263,20 +267,21 @@ function FiltroMarca({
   marcaActual: string;
   onChange: (v: string | null) => void;
 }) {
-  const [marcaCustom, setMarcaCustom] = useState("");
+  const [prevMarcaActual, setPrevMarcaActual] = useState(marcaActual);
+  const [marcaCustom, setMarcaCustom] = useState(
+    marcaActual && !MARCAS_POPULARES.includes(marcaActual) ? marcaActual : ""
+  );
   const [sugerenciasVisibles, setSugerenciasVisibles] = useState(false);
   const [indiceSugerencia, setIndiceSugerencia] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
   const listaRef = useRef<HTMLUListElement>(null);
 
-  // Sincroniza input custom cuando la marca activa no es de la lista
-  useEffect(() => {
-    if (marcaActual && !MARCAS_POPULARES.includes(marcaActual)) {
-      setMarcaCustom(marcaActual);
-    } else {
-      setMarcaCustom("");
-    }
-  }, [marcaActual]);
+  if (prevMarcaActual !== marcaActual) {
+    setPrevMarcaActual(marcaActual);
+    setMarcaCustom(
+      marcaActual && !MARCAS_POPULARES.includes(marcaActual) ? marcaActual : ""
+    );
+  }
 
   // Filtrar sugerencias basado en lo que escribe el usuario
   const sugerenciasFiltradas = marcaCustom.trim().length > 0

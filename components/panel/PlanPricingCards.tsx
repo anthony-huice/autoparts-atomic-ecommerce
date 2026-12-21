@@ -137,7 +137,7 @@ export function PlanPricingCards({ planActual, tipoEmpresa, onUpgrade, isSubmitt
       <div className={`border p-8 flex flex-col justify-between rounded-none ${isDestacado ? 'border-blue-600 bg-blue-50/30' : 'border-gray-200 bg-white'}`}>
         <div>
           <h3 className="text-2xl font-bold text-gray-900 mb-1 uppercase">Plan Destacado</h3>
-          <p className="text-sm font-medium text-gray-500 mb-6 italic">"El equilibrio perfecto entre rapidez y precio"</p>
+          <p className="text-sm font-medium text-gray-500 mb-6 italic">&quot;El equilibrio perfecto entre rapidez y precio&quot;</p>
           <div className="text-4xl font-bold text-blue-600 mb-2">$20<span className="text-sm font-normal text-gray-500"> + IVA</span></div>
           <p className="text-sm font-semibold text-gray-700 mb-8">Duración: 45 días</p>
           
@@ -156,7 +156,7 @@ export function PlanPricingCards({ planActual, tipoEmpresa, onUpgrade, isSubmitt
             </li>
             <li className="flex items-start gap-3">
               <Check className="w-5 h-5 text-blue-600 shrink-0" />
-              <span className="text-gray-700">Etiqueta de <strong>"Destacado"</strong></span>
+              <span className="text-gray-700">Etiqueta de <strong>&quot;Destacado&quot;</strong></span>
             </li>
             <li className="flex items-start gap-3">
               <Check className="w-5 h-5 text-blue-600 shrink-0" />
@@ -190,7 +190,7 @@ export function PlanPricingCards({ planActual, tipoEmpresa, onUpgrade, isSubmitt
         
         <div>
           <h3 className="text-2xl font-extrabold text-gray-900 mb-1 uppercase">Plan Premium</h3>
-          <p className="text-sm font-medium text-gray-500 mb-6 italic">"Vende tu vehículo a la velocidad de la luz"</p>
+          <p className="text-sm font-medium text-gray-500 mb-6 italic">&quot;Vende tu vehículo a la velocidad de la luz&quot;</p>
           <div className="text-4xl font-extrabold text-gray-900 mb-2">$50<span className="text-sm font-normal text-gray-500"> + IVA</span></div>
           <p className="text-sm font-semibold text-gray-700 mb-8">Duración: 60 días (2 meses)</p>
           
@@ -213,7 +213,7 @@ export function PlanPricingCards({ planActual, tipoEmpresa, onUpgrade, isSubmitt
             </li>
             <li className="flex items-start gap-3">
               <Check className="w-5 h-5 text-gray-900 shrink-0" />
-              <span className="text-gray-900 font-medium">Sello de <strong>"Vendedor Confiable"</strong></span>
+              <span className="text-gray-900 font-medium">Sello de <strong>&quot;Vendedor Confiable&quot;</strong></span>
             </li>
             <li className="flex items-start gap-3">
               <Check className="w-5 h-5 text-gray-900 shrink-0" />

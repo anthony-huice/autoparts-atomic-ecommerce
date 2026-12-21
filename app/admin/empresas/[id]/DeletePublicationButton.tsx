@@ -81,7 +81,7 @@ export default function DeletePublicationButton({
               </p>
               
               <label className="block mb-2 text-xs font-bold text-gray-700 uppercase tracking-wider">
-                Escribe "eliminar" para confirmar:
+                Escribe &quot;eliminar&quot; para confirmar:
               </label>
               <input
                 type="text"

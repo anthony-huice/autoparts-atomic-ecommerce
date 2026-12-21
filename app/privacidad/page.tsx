@@ -76,10 +76,10 @@ export default function PrivacidadPage() {
             ¿Necesitas los detalles técnicos?{" "}
             <Link
               id="link-declaracion-legal-privacidad"
-              href="/privacidad/legal"
+              href="/pagos"
               className="text-[#1e40af] font-semibold hover:underline"
             >
-              Lee nuestra Declaración de Privacidad Legal Completa
+              Ver Arquitectura de Checkout y Seguridad Transaccional
             </Link>
           </p>
         </div>

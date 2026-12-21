@@ -51,18 +51,29 @@ export default async function AdminEmpresasPage() {
     .eq("es_representante_legal", true);
 
   // Group by owner
+  interface PersonaOwner {
+    id: string;
+    nombre: string;
+    apellido: string;
+    email: string;
+  }
+  interface OwnerJoinRow {
+    empresa_id: string;
+    personas: PersonaOwner | PersonaOwner[] | null;
+  }
   const groupedData: Record<
     string,
     {
-      persona: any;
-      empresas: any[];
+      persona: PersonaOwner;
+      empresas: NonNullable<typeof empresas>;
     }
   > = {};
 
-  const empresaToOwner = new Map();
+  const empresaToOwner = new Map<string, PersonaOwner>();
   if (owners) {
-    owners.forEach((o: any) => {
-      empresaToOwner.set(o.empresa_id, o.personas);
+    (owners as unknown as OwnerJoinRow[]).forEach((o) => {
+      const p = Array.isArray(o.personas) ? o.personas[0] : o.personas;
+      if (p) empresaToOwner.set(o.empresa_id, p);
     });
   }
 

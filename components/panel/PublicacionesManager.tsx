@@ -125,10 +125,11 @@ function FilaVehiculo({ vehiculo, onRefresh }: { vehiculo: Vehiculo; onRefresh: 
   const imageUrl = vehiculo.imagenes_url?.[0] ?? null;
   const estadoInfo = ESTADO_LABELS[vehiculo.estado];
 
+  const [nowMs] = useState(() => Date.now());
   const fechaExpiracion = vehiculo.fecha_expiracion_plan ? new Date(vehiculo.fecha_expiracion_plan) : null;
   let diasRestantes: number | null = null;
   if (fechaExpiracion) {
-    const msDiff = fechaExpiracion.getTime() - Date.now();
+    const msDiff = fechaExpiracion.getTime() - nowMs;
     diasRestantes = Math.ceil(msDiff / (1000 * 60 * 60 * 24));
   }
 

@@ -87,8 +87,9 @@ export function PaymentForm() {
 
         if (error && error.code !== "PGRST116") throw error;
         if (data) setPaymentState(data.estado);
-      } catch (err: any) {
-        const errorMessage = err?.message || err?.details || err?.hint || JSON.stringify(err);
+      } catch (err: unknown) {
+        const errObj = err as { message?: string; details?: string; hint?: string };
+        const errorMessage = errObj?.message || errObj?.details || errObj?.hint || JSON.stringify(err);
         console.error("Error al verificar pago pendiente:", errorMessage);
         setErrorMsg(errorMessage);
       } finally {
@@ -151,9 +152,10 @@ export function PaymentForm() {
       reset();
       setPaymentState("PENDIENTE"); // Cambiar la vista inmediatamente
       
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setErrorMsg(err.message || "Ocurrió un error inesperado al procesar el pago.");
+      const msg = err instanceof Error ? err.message : "Ocurrió un error inesperado al procesar el pago.";
+      setErrorMsg(msg);
     } finally {
       setIsSubmitting(false);
     }

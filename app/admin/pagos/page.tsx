@@ -46,7 +46,22 @@ export default async function PagosAdminPage() {
     console.error("Error fetching solicitudes de pago:", error?.message || error?.details || JSON.stringify(error));
   }
 
-  let solicitudes: any[] = solicitudesRaw || [];
+  interface SolicitudPagoRow {
+    id: string;
+    usuario_id: string;
+    comprobante_url: string;
+    emisor: string;
+    referencia: string;
+    fecha_pago: string;
+    estado: string;
+    personas?: {
+      nombres: string;
+      apellidos: string;
+      correo: string;
+    } | null;
+  }
+
+  let solicitudes: SolicitudPagoRow[] = (solicitudesRaw as SolicitudPagoRow[]) || [];
 
   if (solicitudes.length > 0) {
     const userIds = solicitudes.map((s) => s.usuario_id);
@@ -94,7 +109,7 @@ export default async function PagosAdminPage() {
         </div>
 
         <div className="bg-white p-1">
-          <PagosTable solicitudes={(solicitudes as any) || []} />
+          <PagosTable solicitudes={solicitudes as unknown as Parameters<typeof PagosTable>[0]["solicitudes"]} />
         </div>
       </main>
     </div>

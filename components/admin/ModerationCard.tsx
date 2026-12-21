@@ -17,8 +17,8 @@ export interface ItemModeracion {
   precio: number;
   vendedor_tipo?: string;
   imagenes_url?: string[];
-  empresas?: any;
-  perfil_publico_vendedor?: any;
+  empresas?: { nombre_comercial?: string | null; razon_social?: string | null } | Array<{ nombre_comercial?: string | null; razon_social?: string | null }> | null;
+  perfil_publico_vendedor?: { nombres?: string | null; apellidos?: string | null } | Array<{ nombres?: string | null; apellidos?: string | null }> | null;
 }
 
 export function ModerationCard({ item }: { item: ItemModeracion }) {
@@ -39,8 +39,9 @@ export function ModerationCard({ item }: { item: ItemModeracion }) {
       
       toast.success(`Publicación ${nuevoEstado.toLowerCase()} exitosamente`);
       router.refresh();
-    } catch (error: any) {
-      toast.error(`Error al actualizar estado: ${error.message}`);
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : "Error desconocido";
+      toast.error(`Error al actualizar estado: ${msg}`);
     } finally {
       setIsPending(false);
     }

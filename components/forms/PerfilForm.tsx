@@ -61,12 +61,12 @@ export function PerfilForm() {
             /* Redirigir al Centro de Mando para que el usuario elija su siguiente acción */
             router.push('/panel-aliado');
         },
-        onError: (error: any) => {
-            /* Manejo básico de errores por llave única (ej. cédula duplicada) */
-            if (error.code === '23505') {
+        onError: (error: unknown) => {
+            const errObj = error as { code?: string; message?: string };
+            if (errObj.code === '23505') {
                 toast.error('Este documento de identidad o correo ya está registrado.');
             } else {
-                toast.error(error.message || 'Ocurrió un error al guardar el perfil');
+                toast.error(errObj.message || 'Ocurrió un error al guardar el perfil');
             }
         }
     });

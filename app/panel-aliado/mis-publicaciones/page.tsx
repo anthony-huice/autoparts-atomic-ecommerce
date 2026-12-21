@@ -30,7 +30,7 @@ export default async function MisPublicacionesPage() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect("/auth/login");
+    redirect("/login");
   }
 
   // ── Determinar si el usuario pertenece a una empresa ────────────────────

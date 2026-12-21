@@ -343,15 +343,14 @@ export type RepuestoUpdate = Partial<Omit<RepuestoInsert, 'vendedor_tipo' | 'ven
 
 // ---------------------------------------------------------------------------
 // Tabla: compatibilidad_repuestos (005_create_repuestos.sql)
-// Importante: Los campos MARCA y MODELO del formulario "REPUESTO" de tu jefe
-// se refieren al VEHÍCULO compatible, NO al repuesto mismo. Van aquí.
+// Relaciona cada repuesto con los vehículos compatibles (marca, modelo y rango de años).
 // ---------------------------------------------------------------------------
 
 export interface CompatibilidadRepuesto {
   id: string;
   repuesto_id: string;
-  marca_vehiculo: string;    // "MARCA" en el formulario de repuesto del jefe
-  modelo_vehiculo: string;   // "MODELO" en el formulario de repuesto del jefe
+  marca_vehiculo: string;
+  modelo_vehiculo: string;
   anio_desde: number;
   anio_hasta: number;
 }
@@ -399,7 +398,7 @@ export interface Notificacion {
   mensaje: string;
   tipo: string;
   leido: boolean;
-  metadata: Record<string, any>;
+  metadata: Record<string, unknown>;
   created_at: string;
 }
 

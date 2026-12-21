@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import Image from "next/image";
 import { useNavbarData, type NotificacionItem } from "@/hooks/useNavbarData";
 // ─── Constantes ───────────────────────────────────────────────────────────────
-const RECIENTES_KEY = "tcy_busquedas_recientes";
+const RECIENTES_KEY = "autoparts_recent_searches";
 const MAX_RECIENTES = 6;
 const DEBOUNCE_MS = 220;
 
@@ -416,10 +416,10 @@ export function PublicNavbar() {
         {/* Fila Inferior */}
         <div className="hidden md:flex items-center justify-between mt-1">
           <nav className="flex items-center gap-5">
-            <Link href="/vehiculos" className="text-[13px] text-white hover:text-gray-200 transition-colors">Categorías</Link>
+            <Link href="/vehiculos" className="text-[13px] text-white hover:text-gray-200 transition-colors">Vehículos</Link>
             <Link href="/repuestos" className="text-[13px] text-white hover:text-gray-200 transition-colors">Repuestos</Link>
-            <Link href="/talleres" className="text-[13px] text-white hover:text-gray-200 transition-colors">Talleres</Link>
-            <Link href="/ayuda" className="text-[13px] text-white hover:text-gray-200 transition-colors">Ayuda</Link>
+            <Link href="/vender" className="text-[13px] text-white hover:text-gray-200 transition-colors">Vender</Link>
+            <Link href="/pagos" className="text-[13px] text-white hover:text-gray-200 transition-colors">Checkout Demo</Link>
           </nav>
 
           <div className="flex items-center gap-6">
@@ -442,7 +442,7 @@ export function PublicNavbar() {
               )}
             </div>
             <Link href="/favoritos" className="text-[13px] text-white hover:text-gray-200 transition-colors">Guardados</Link>
-            <Link href="/mis-compras" className="text-[13px] text-white hover:text-gray-200 transition-colors">Mis compras</Link>
+            <Link href="/pagos" className="text-[13px] text-white hover:text-gray-200 transition-colors">Pagos</Link>
 
             {(!isLoading && !isNavbarLoading) && (user ? (
               <div className="relative group">

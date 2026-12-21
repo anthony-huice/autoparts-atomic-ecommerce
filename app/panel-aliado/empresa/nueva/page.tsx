@@ -105,10 +105,13 @@ export default function NuevaEmpresaPage() {
                     .eq('persona_id', persona.id);
 
                 if (empleados) {
-                    const activeTypes = empleados
-                        .map((e: any) => e.empresas)
-                        .filter((emp: any) => emp && emp.deleted_at === null)
-                        .map((emp: any) => emp.tipo_empresa);
+                    interface EmpJoin {
+                        empresas?: { tipo_empresa?: string | null; deleted_at?: string | null } | Array<{ tipo_empresa?: string | null; deleted_at?: string | null }> | null;
+                    }
+                    const activeTypes = (empleados as unknown as EmpJoin[])
+                        .map((e) => (Array.isArray(e.empresas) ? e.empresas[0] : e.empresas))
+                        .filter((emp): emp is { tipo_empresa?: string | null; deleted_at?: string | null } => Boolean(emp && emp.deleted_at === null))
+                        .map((emp) => emp.tipo_empresa);
                     
                     const concesionario = activeTypes.includes('CONCESIONARIO');
                     const aliado = activeTypes.includes('ALIADO_COMERCIAL');
@@ -207,8 +210,9 @@ export default function NuevaEmpresaPage() {
             queryClient.invalidateQueries({ queryKey: ['empresas'] });
             router.push('/panel-aliado/planes');
         },
-        onError: (error: any) => {
-            toast.error(error.message || 'Error al registrar la empresa');
+        onError: (error: unknown) => {
+            const msg = error instanceof Error ? error.message : 'Error al registrar la empresa';
+            toast.error(msg);
         }
     });
 
@@ -262,12 +266,12 @@ export default function NuevaEmpresaPage() {
                                     <h4 className="text-xl font-bold uppercase text-gray-900">Plan Destacado</h4>
                                     <p className="text-lg font-bold text-blue-600 mt-2">$20<span className="text-sm font-normal text-gray-500"> + IVA</span></p>
                                     <p className="text-sm font-semibold text-gray-700 mt-1">45 días</p>
-                                    <p className="text-sm text-gray-500 mt-3 font-medium">"El equilibrio perfecto entre rapidez y precio"</p>
+                                    <p className="text-sm text-gray-500 mt-3 font-medium">&quot;El equilibrio perfecto entre rapidez y precio&quot;</p>
                                     <ul className="text-xs text-left text-gray-600 mt-4 space-y-2 w-full">
                                         <li>✓ Hasta 10 vehículos</li>
                                         <li>✓ 6 fotos por vehículo</li>
                                         <li>✓ Primeras posiciones de búsqueda</li>
-                                        <li>✓ Etiqueta "Destacado"</li>
+                                        <li>✓ Etiqueta &quot;Destacado&quot;</li>
                                         <li>✓ Soporte técnico prioritario</li>
                                     </ul>
                                 </Label>
@@ -276,13 +280,13 @@ export default function NuevaEmpresaPage() {
                                     <h4 className="text-xl font-bold uppercase text-gray-900">Plan Premium</h4>
                                     <p className="text-lg font-bold text-blue-800 mt-2">$50<span className="text-sm font-normal text-gray-500"> + IVA</span></p>
                                     <p className="text-sm font-semibold text-gray-700 mt-1">60 días</p>
-                                    <p className="text-sm text-gray-500 mt-3 font-medium">"Vende tu vehículo a la velocidad de la luz"</p>
+                                    <p className="text-sm text-gray-500 mt-3 font-medium">&quot;Vende tu vehículo a la velocidad de la luz&quot;</p>
                                     <ul className="text-xs text-left text-gray-600 mt-4 space-y-2 w-full">
                                         <li>✓ Hasta 30 vehículos</li>
                                         <li>✓ 12 fotos por vehículo</li>
                                         <li>✓ Banner principal</li>
                                         <li>✓ Notificación Push</li>
-                                        <li>✓ Sello "Vendedor Confiable"</li>
+                                        <li>✓ Sello &quot;Vendedor Confiable&quot;</li>
                                         <li>✓ Estadísticas de visualización</li>
                                     </ul>
                                 </Label>

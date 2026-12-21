@@ -39,7 +39,18 @@ export default async function AuditPage({ params }: { params: Promise<{ id: stri
     redirect("/admin/verificaciones");
   };
 
-  const docs = empresa.documentos_legales as any;
+  const docs = (empresa.documentos_legales ?? {}) as {
+    rif_url?: string;
+    registro_mercantil_url?: string;
+    cedula_representante_url?: string;
+    urls?: string[];
+    nombre_registro?: string;
+    circunscripcion?: string;
+    tomo?: string;
+    folio?: string;
+    nro_expediente?: string;
+    fecha_registro?: string;
+  };
 
   // Función helper para procesar URLs antiguas o relativas y firmarlas temporalmente
   const getSignedDocUrl = async (url: string) => {
@@ -66,7 +77,7 @@ export default async function AuditPage({ params }: { params: Promise<{ id: stri
     rifUrl = await getSignedDocUrl(rifUrl);
   }
 
-  let anexosUrls = [];
+  let anexosUrls: string[] = [];
   if (docs?.urls && Array.isArray(docs.urls)) {
     anexosUrls = await Promise.all(docs.urls.map((u: string) => getSignedDocUrl(u)));
   }

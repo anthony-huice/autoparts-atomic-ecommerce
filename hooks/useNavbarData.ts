@@ -8,7 +8,7 @@ export interface NotificacionItem {
   mensaje: string;
   tipo: string;
   leido: boolean;
-  metadata: any;
+  metadata: Record<string, unknown> | null;
   created_at: string;
 }
 

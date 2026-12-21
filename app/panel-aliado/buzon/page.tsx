@@ -28,7 +28,7 @@ export default async function BuzonPage() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect("/auth/login");
+    redirect("/login");
   }
 
   // ── Determinar scope: particular vs empresa ──────────────────────────────

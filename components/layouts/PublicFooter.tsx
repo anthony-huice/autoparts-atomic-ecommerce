@@ -22,14 +22,14 @@ export function PublicFooter() {
         {/* Bloque Izquierdo */}
         <div className="flex flex-col items-center md:items-start text-center md:text-left">
           <div className="flex gap-4 flex-wrap justify-center md:justify-start">
-            <Link href="/terminos" className="text-[13px] text-gray-800 font-medium hover:text-gray-500 transition-colors">
-              Términos y condiciones
-            </Link>
             <Link href="/privacidad" className="text-[13px] text-gray-800 font-medium hover:text-gray-500 transition-colors">
-              Cómo cuidamos tu privacidad
+              Privacidad y Seguridad
             </Link>
-            <Link href="/ayuda" className="text-[13px] text-gray-800 font-medium hover:text-gray-500 transition-colors">
-              Ayuda
+            <Link href="/repuestos" className="text-[13px] text-gray-800 font-medium hover:text-gray-500 transition-colors">
+              Catálogo de Repuestos
+            </Link>
+            <Link href="/pagos" className="text-[13px] text-gray-800 font-medium hover:text-gray-500 transition-colors">
+              Sandbox de Concurrencia
             </Link>
           </div>
           <p className="mt-2 text-xs text-gray-400">
