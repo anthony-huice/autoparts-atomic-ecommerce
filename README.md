@@ -8,6 +8,8 @@
 
 Plataforma e-commerce automotriz (vehículos y catálogo de repuestos) construida con **Next.js App Router (RSC), React 19, TypeScript estricto, TanStack Query v5, Zustand y PostgreSQL (Supabase)**, diseñada con bloqueo pesimista de stock (`SELECT ... FOR UPDATE`), políticas RLS endurecidas y flujo de verificación KYC con URLs firmadas.
 
+> **Alcance explícito:** Muestra de arquitectura / PoC técnica sin clientes comerciales en producción, diseñada para auditar patrones de concurrencia transaccional (`SELECT ... FOR UPDATE`), seguridad SQL/RLS y renderizado híbrido con Next.js App Router.
+
 ---
 
 ## Decisiones clave de ingeniería
@@ -17,7 +19,7 @@ Plataforma e-commerce automotriz (vehículos y catálogo de repuestos) construid
    * Usuarios anónimos quedan restringidos al SKU demostrativo de sandbox (`00000000-0000-0000-0000-000000000986`); reservas sobre inventario real exigen sesión autenticada.
 2. **Seguridad y endurecimiento SQL/App:**
    * Todas las funciones `SECURITY DEFINER` fijan `SET search_path = public, pg_temp`.
-   * `empresa_suscripciones` (`043_harden_suscripciones_rls.sql`) restringe escritura desde el navegador; los cambios de plan redirigen a `/pagos`.
+   * `empresa_suscripciones` ([`043_harden_suscripciones_rls.sql`](./supabase/migrations/043_harden_suscripciones_rls.sql)) restringe escritura desde el navegador; los cambios de plan redirigen a `/pagos`.
    * Protección contra *Open Redirect* en `/auth/callback` (`sanitizeNextPath`) y sanitización contra inyección en filtros `.or()` de PostgREST (`sanitizePostgrestSearch`).
 3. **Sandbox Interactivo de Concurrencia (`/pagos`):**
    * Permite disparar **5 compras simultáneas (`Promise.all`)** y muestra de forma transparente si opera contra **PostgreSQL RPC Live** (con `.env.local` configurado) o **Simulación Local Serializada** (sin credenciales), exhibiendo los rechazos reales `23514: Stock insuficiente` sin falsear éxitos.
@@ -27,6 +29,8 @@ Plataforma e-commerce automotriz (vehículos y catálogo de repuestos) construid
 ---
 
 ## Ejecución local y verificación
+
+Requiere **Node.js >= 22.6.0** (necesario para `npm test` mediante `--experimental-strip-types`).
 
 ```bash
 git clone https://github.com/anthony-huice/autoparts-atomic-ecommerce.git

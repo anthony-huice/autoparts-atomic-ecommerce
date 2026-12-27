@@ -2,6 +2,11 @@
   "name": "autoparts-atomic-ecommerce",
   "version": "0.1.0",
   "private": true,
+  "author": "Anthony Huice",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.6.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
